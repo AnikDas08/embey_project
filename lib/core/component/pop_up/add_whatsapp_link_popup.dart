@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:embeyi/core/component/text/common_text.dart';
 import 'package:embeyi/core/component/button/common_button.dart';
 import 'package:embeyi/core/utils/constants/app_colors.dart';
@@ -55,7 +54,7 @@ class _AddWhatsappLinkPopupState extends State<AddWhatsappLinkPopup> {
                       // Edit Icon
                       GestureDetector(
                         onTap: () {
-                          Get.back();
+                          Utils.safeBack(context: context);
                           if (widget.onEdit != null) {
                             widget.onEdit!();
                           }
@@ -121,7 +120,7 @@ class _AddWhatsappLinkPopupState extends State<AddWhatsappLinkPopup> {
                 buttonHeight: 52,
                 buttonRadius: 12,
                 onTap: () {
-                  Get.back();
+                  Utils.safeBack(context: context);
                   if (widget.onEdit != null) {
                     widget.onEdit!();
                   }
@@ -154,7 +153,7 @@ class _AddWhatsappLinkPopupState extends State<AddWhatsappLinkPopup> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Get.back(),
+            onPressed: () => Navigator.pop(context),
             child: CommonText(
               text: 'Cancel',
               fontSize: 14,
@@ -163,8 +162,8 @@ class _AddWhatsappLinkPopupState extends State<AddWhatsappLinkPopup> {
           ),
           TextButton(
             onPressed: () {
-              Get.back(); // Close confirmation dialog
-              Get.back(); // Close main popup
+              Navigator.pop(context); // Close confirmation dialog
+              Utils.safeBack(); // Close main popup
               if (widget.onDelete != null) {
                 widget.onDelete!();
               }

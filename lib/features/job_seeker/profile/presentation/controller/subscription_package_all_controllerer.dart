@@ -1,13 +1,18 @@
 import 'package:embeyi/core/component/pop_up/success_dialog.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/services/api/api_service.dart';
 import '../../../../../core/services/storage/storage_services.dart';
+import '../../../../../core/utils/app_utils.dart';
+import '../../../home/presentation/controller/home_controller.dart';
 import '../../data/subscription_model.dart';
-
+import 'my_subscription_controller.dart';
+import 'profile_controller.dart';
 
 class SubscriptionController extends GetxController {
   final isLoading = true.obs;
+  final isBuying = false.obs;
   final selectedPlanIndex = 0.obs;
   final packages = <PackageModel>[].obs;
   final errorMessage = ''.obs;
@@ -23,11 +28,7 @@ class SubscriptionController extends GetxController {
       isLoading.value = true;
       errorMessage.value = '';
 
-
-
-
-      // Replace with your actual API endpoint
-      final response = await ApiService.get('package?type=employee'); // or your API method
+      final response = await ApiService.get('package?type=employee');
 
       if (response.statusCode == 200) {
         packages.value = (response.data['data'] as List)
@@ -55,27 +56,77 @@ class SubscriptionController extends GetxController {
     return packages[selectedPlanIndex.value];
   }
 
-  void onBuyNow(PackageModel package) async{
+  void onBuyNow(PackageModel package) async {
+    if (isBuying.value) return;
+
     try {
+      isBuying.value = true;
+
+      // Show processing dialog
+      Get.dialog(
+        const Center(
+          child: CircularProgressIndicator(),
+        ),
+        barrierDismissible: false,
+      );
+
       final response = await ApiService.post(
-          "subscription/demo",
+        "subscription/demo",
         body: {
           "receipt": package.id,
           "userId": LocalStorage.userId,
-        }
+        },
       );
-      if(response.statusCode==200){
-        SuccessDialog.show(message: "Payment Verification Successful Your payment has been securely verified.",buttonText: "Confirm",onTap: (){
-          Get.back();
-        });
+
+      // Dismiss progress dialog
+      if (Get.isDialogOpen == true) {
+        Get.back();
       }
-      else{
-        Get.snackbar("Error", "Show here error message");
+
+      if (response.statusCode == 200) {
+        // 1. Real-time instant update for ProfileController
+        if (Get.isRegistered<ProfileController>()) {
+          final profileCtrl = Get.find<ProfileController>();
+          profileCtrl.subscriptionPlan.value = package.name;
+          profileCtrl.update();
+          profileCtrl.getProfileRepo();
+        }
+
+        // 2. Real-time instant update for MySubscriptionController
+        if (Get.isRegistered<MySubscriptionController>()) {
+          final mySubCtrl = Get.find<MySubscriptionController>();
+          mySubCtrl.hasSubscription.value = true;
+          mySubCtrl.packageName.value = package.name;
+          mySubCtrl.errorMessage.value = '';
+          mySubCtrl.fetchMySubscription();
+        }
+
+        // 3. Update HomeController if active
+        if (Get.isRegistered<HomeController>()) {
+          Get.find<HomeController>().getProfile();
+        }
+
+        // 4. Show success dialog
+        SuccessDialog.show(
+          message: "Payment Verification Successful! Your subscription to ${package.name} has been activated.",
+          buttonText: "Confirm",
+          onTap: () {
+            Get.back(); // Close dialog
+            Get.back(); // Return to previous screen (Profile or My Subscription)
+          },
+        );
+      } else {
+        final errorMsg = response.data['message'] ?? response.message;
+        Utils.errorSnackBar("Payment Error", errorMsg.toString());
       }
     } catch (e) {
-
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+      print("Error buying subscription: $e");
+      Utils.errorSnackBar("Error", e.toString());
+    } finally {
+      isBuying.value = false;
     }
-   /* SuccessDialog.show(message: "Payment Verification Successful Your payment has been securely verified.",buttonText: "Pay");
-    print('Opening payment link: ${package.paymentLink}');*/
   }
 }

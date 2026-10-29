@@ -50,8 +50,8 @@ class EditCompanyProfileScreen extends StatelessWidget {
                       children: [
                         // Cover Photo Section with Logo
                         _buildCoverPhotoSection(controller),
-        
-                        50.height,
+
+                        16.height,
         
                         // Form Fields
                         Padding(
@@ -201,171 +201,179 @@ class EditCompanyProfileScreen extends StatelessWidget {
   }
 
   Widget _buildCoverPhotoSection(EditCompanyProfileController controller) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Cover Photo
-        Obx(() {
-          final coverPath = controller.coverPhotoPath.value;
-          final isUrl = coverPath.startsWith('http');
+    return SizedBox(
+      height: 220.h,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Cover Photo
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 180.h,
+            child: Obx(() {
+              final coverPath = controller.coverPhotoPath.value;
+              final isUrl = coverPath.startsWith('http');
 
-          return GestureDetector(
-            onTap: controller.pickCoverPhoto,
-            child: Container(
-              width: double.infinity,
-              height: 180.h,
-              decoration: BoxDecoration(color: AppColors.filledColor),
-              child: coverPath.isEmpty
-                  ? CommonImage(
-                imageSrc: AppImages.imageBackground,
-                fill: BoxFit.cover,
-                height: 180.h,
-                width: double.infinity,
-              )
-                  : isUrl
-                  ? CommonImage(
-                imageSrc: coverPath,
-                fill: BoxFit.cover,
-                height: 180.h,
-                width: double.infinity,
-              )
-                  : Image.file(
-                File(coverPath),
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: 180.h,
-              ),
-            ),
-          );
-        }),
+              return GestureDetector(
+                onTap: controller.pickCoverPhoto,
+                child: Container(
+                  width: double.infinity,
+                  height: 180.h,
+                  decoration: BoxDecoration(color: AppColors.filledColor),
+                  child: coverPath.isEmpty
+                      ? CommonImage(
+                    imageSrc: AppImages.imageBackground,
+                    fill: BoxFit.cover,
+                    height: 180.h,
+                    width: double.infinity,
+                  )
+                      : isUrl
+                      ? CommonImage(
+                    imageSrc: coverPath,
+                    fill: BoxFit.cover,
+                    height: 180.h,
+                    width: double.infinity,
+                  )
+                      : Image.file(
+                    File(coverPath),
+                    fit: BoxFit.cover,
+                    width: double.infinity,
+                    height: 180.h,
+                  ),
+                ),
+              );
+            }),
+          ),
 
-        // Edit Cover Photo Button
-        Positioned(
-          bottom: 12.h,
-          right: 12.w,
-          child: GestureDetector(
-            onTap: controller.pickCoverPhoto,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(4.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.edit,
-                    size: 14.sp,
-                    color: AppColors.primaryColor,
-                  ),
-                  4.width,
-                  CommonText(
-                    text: 'Edit Cover Photo',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.primaryColor,
-                  ),
-                ],
+          // Edit Cover Photo Button
+          Positioned(
+            top: 138.h,
+            right: 12.w,
+            child: GestureDetector(
+              onTap: controller.pickCoverPhoto,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(4.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.edit,
+                      size: 14.sp,
+                      color: AppColors.primaryColor,
+                    ),
+                    4.width,
+                    CommonText(
+                      text: 'Edit Cover Photo',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.primaryColor,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
 
-        // Company Logo
-        // Company Logo
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: -40.h,
-          child: Center(
-            child: GestureDetector(
-              // Wrap the WHOLE logo area in ONE detector
-              onTap: controller.pickCompanyLogo,
-              behavior: HitTestBehavior.opaque, // Ensures the whole area is tappable
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Logo Image
-                  Obx(() {
-                    final logoPath = controller.companyLogoPath.value;
-                    final isUrl = logoPath.startsWith('http');
+          // Company Logo
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Center(
+              child: GestureDetector(
+                // Wrap the WHOLE logo area in ONE detector
+                onTap: controller.pickCompanyLogo,
+                behavior: HitTestBehavior.opaque, // Ensures the whole area is tappable
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Logo Image
+                    Obx(() {
+                      final logoPath = controller.companyLogoPath.value;
+                      final isUrl = logoPath.startsWith('http');
 
-                    return Container(
-                      width: 80.w,
-                      height: 80.w,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.white,
-                        border: Border.all(color: AppColors.white, width: 3.w),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                      return Container(
+                        width: 80.w,
+                        height: 80.w,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.white,
+                          border: Border.all(color: AppColors.white, width: 3.w),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(
+                          child: logoPath.isEmpty
+                              ? CommonImage(
+                            imageSrc: AppImages.companyLogo,
+                            fill: BoxFit.cover,
+                            width: 80.w,
+                            height: 80.w,
+                          )
+                              : isUrl
+                              ? CommonImage(
+                            imageSrc: logoPath,
+                            fill: BoxFit.cover,
+                            width: 80.w,
+                            height: 80.w,
+                          )
+                              : Image.file(
+                            File(logoPath),
+                            fit: BoxFit.cover,
+                            width: 80.w,
+                            height: 80.w,
                           ),
-                        ],
-                      ),
-                      child: ClipOval(
-                        child: logoPath.isEmpty
-                            ? CommonImage(
-                          imageSrc: AppImages.companyLogo,
-                          fill: BoxFit.cover,
-                          width: 80.w,
-                          height: 80.w,
-                        )
-                            : isUrl
-                            ? CommonImage(
-                          imageSrc: logoPath,
-                          fill: BoxFit.cover,
-                          width: 80.w,
-                          height: 80.w,
-                        )
-                            : Image.file(
-                          File(logoPath),
-                          fit: BoxFit.cover,
-                          width: 80.w,
-                          height: 80.w,
                         ),
-                      ),
-                    );
-                  }),
+                      );
+                    }),
 
-                  // Camera Icon (Purely Visual now)
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 24.w,
-                      height: 24.w,
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.primaryColor,
-                          width: 1.5.w,
+                    // Camera Icon (Purely Visual now)
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        width: 24.w,
+                        height: 24.w,
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.primaryColor,
+                            width: 1.5.w,
+                          ),
                         ),
-                      ),
-                      child: Icon(
-                        Icons.camera_alt,
-                        size: 14.sp,
-                        color: AppColors.primaryColor,
+                        child: Icon(
+                          Icons.camera_alt,
+                          size: 14.sp,
+                          color: AppColors.primaryColor,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

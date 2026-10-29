@@ -62,6 +62,7 @@ class JobsScreen extends StatelessWidget {
             // Auto Apply Widget
             Obx(() => AutoApply(
                 isEnabled: controller.autoApplHere.value,
+                isLoading: controller.isLoadingAutoApply.value,
                 onToggle: (newValue) {
                   controller.toggleAutoApply(newValue);
                 })),

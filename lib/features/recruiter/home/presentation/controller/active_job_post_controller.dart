@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../../core/config/api/api_end_point.dart';
+import '../../../../../core/config/route/recruiter_routes.dart';
 import '../../../../../core/services/api/api_service.dart';
 import '../../../../../core/services/storage/storage_services.dart';
 import '../../../../../core/utils/app_utils.dart';
@@ -85,7 +86,10 @@ class ActiveJobPostController extends GetxController {
     }
   }
 
-  void createNewJobPost() {
-    Get.snackbar('Success', 'Redirecting to create job...');
+  Future<void> createNewJobPost() async {
+    final result = await RecruiterRoutes.goToCreateJobPost();
+    if (result == true) {
+      getJobs(isInitial: true);
+    }
   }
 }

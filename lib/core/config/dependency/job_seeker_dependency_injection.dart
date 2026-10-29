@@ -1,3 +1,6 @@
+import 'package:embeyi/features/job_seeker/history/presentation/controller/history_controller.dart';
+import 'package:embeyi/features/job_seeker/home/presentation/controller/home_controller.dart';
+import 'package:embeyi/features/job_seeker/jobs/presentation/controller/jobs_controller.dart';
 import 'package:embeyi/features/job_seeker/profile/presentation/controller/subscription_package_all_controllerer.dart';
 import 'package:get/get.dart';
 
@@ -16,6 +19,9 @@ import '../../../features/job_seeker/setting/presentation/controller/terms_of_se
 class JobSeekerDependencyInjection extends Bindings {
   @override
   void dependencies() {
+    Get.lazyPut(() => HomeController(), fenix: true);
+    Get.lazyPut(() => JobController(), fenix: true);
+    Get.lazyPut(() => HistoryController(), fenix: true);
     Get.lazyPut(() => SignUpController(), fenix: true);
     Get.lazyPut(() => SignInController(), fenix: true);
     Get.lazyPut(() => ForgetPasswordController(), fenix: true);

@@ -1,6 +1,6 @@
-import 'package:embeyi/core/config/api/api_end_point.dart';
 import 'package:embeyi/features/recruiter/profile/presentation/screen/subscription_pack_screen.dart';
 import 'package:embeyi/features/recruiter/profile/presentation/controller/my_subscription_controllers.dart';
+import 'package:embeyi/features/recruiter/profile/presentation/controller/profile_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -31,6 +31,37 @@ class RecruiterMySubscriptionScreen extends StatelessWidget {
                 }
 
                 if (controller.errorMessage.value.isNotEmpty) {
+                  final err = controller.errorMessage.value.toLowerCase();
+                  final isNoSub = err.contains('exist') ||
+                      err.contains('exitst') ||
+                      err.contains('no subscription') ||
+                      err.contains('not found') ||
+                      err.contains('no active');
+
+                  if (isNoSub) {
+                    return RefreshIndicator(
+                      onRefresh: controller.fetchMySubscription,
+                      color: const Color(0xFF3B4DE3),
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 24.w),
+                          child: Column(
+                            children: [
+                              32.height,
+                              _buildProfileSection(controller),
+                              32.height,
+                              _buildNoSubscriptionCard(),
+                              40.height,
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
                   return Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -258,7 +289,8 @@ class RecruiterMySubscriptionScreen extends StatelessWidget {
     });
   }
 
-  Widget _buildNoSubscriptionCard() {
+  Widget _buildNoSubscriptionCard([RecruiterMySubscriptionController? subCtrl]) {
+    final controller = subCtrl ?? Get.find<RecruiterMySubscriptionController>();
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
@@ -291,7 +323,7 @@ class RecruiterMySubscriptionScreen extends StatelessWidget {
           ),
           18.height,
           const CommonText(
-            text: 'No Active Subscription',
+            text: 'You have no subscription',
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: Colors.black87,
@@ -312,7 +344,13 @@ class RecruiterMySubscriptionScreen extends StatelessWidget {
             width: double.infinity,
             height: 50.h,
             child: ElevatedButton(
-              onPressed: () => Get.to(() => const RecruiterSubscriptionPackScreen()),
+              onPressed: () async {
+                await Get.to(() => const RecruiterSubscriptionPackScreen());
+                controller.fetchMySubscription();
+                if (Get.isRegistered<RecruiterProfileController>()) {
+                  Get.find<RecruiterProfileController>().getProfile();
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF3B4DE3),
                 foregroundColor: Colors.white,
@@ -323,7 +361,7 @@ class RecruiterMySubscriptionScreen extends StatelessWidget {
                 shadowColor: const Color(0xFF3B4DE3).withOpacity(0.3),
               ),
               child: const CommonText(
-                text: 'View Subscription Packs',
+                text: 'Buy Subscription',
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
@@ -410,7 +448,13 @@ class RecruiterMySubscriptionScreen extends StatelessWidget {
       width: double.infinity,
       height: 52.h,
       child: ElevatedButton(
-        onPressed: () => Get.to(() => const RecruiterSubscriptionPackScreen()),
+        onPressed: () async {
+          await Get.to(() => const RecruiterSubscriptionPackScreen());
+          controller.fetchMySubscription();
+          if (Get.isRegistered<RecruiterProfileController>()) {
+            Get.find<RecruiterProfileController>().getProfile();
+          }
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF3B4DE3),
           foregroundColor: Colors.white,

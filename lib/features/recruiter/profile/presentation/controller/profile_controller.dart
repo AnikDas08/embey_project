@@ -55,6 +55,36 @@ class RecruiterProfileController extends GetxController {
   void onInit() {
     super.onInit();
     getProfile();
+    fetchActiveSubscription();
+  }
+
+  Future<void> fetchActiveSubscription() async {
+    try {
+      final response = await ApiService.get(ApiEndPoint.subscriptionPlan);
+      if (response.statusCode == 200) {
+        final data = response.data["data"];
+        if (data != null && data is Map && data['name'] != null) {
+          final pName = data['name'].toString().trim();
+          if (pName.isNotEmpty) {
+            subscription.value = pName;
+            update();
+            return;
+          }
+        }
+      } else {
+        final msg = (response.data['message']?.toString() ?? '').toLowerCase();
+        if (response.statusCode == 404 ||
+            msg.contains('exist') ||
+            msg.contains('exitst') ||
+            msg.contains('no subscription') ||
+            msg.contains('not found')) {
+          subscription.value = '';
+          update();
+        }
+      }
+    } catch (e) {
+      print("Error fetching active recruiter subscription: $e");
+    }
   }
 
   /// update profile function here
@@ -71,10 +101,13 @@ class RecruiterProfileController extends GetxController {
         profileData.value = profileModel.data;
         name.value = profileModel.data.name;
         profileImages.value = profileModel.data.image;
-        subscription.value = profileModel.data.subscription;
-        name.value = profileModel.data.name;
+        if (profileModel.data.subscription.isNotEmpty) {
+          subscription.value = profileModel.data.subscription;
+        }
         print("profile image${profileModel.data.image}");
 
+        // Also fetch active subscription to ensure latest state from backend
+        fetchActiveSubscription();
       } else {
         Utils.errorSnackBar(response.statusCode, response.message);
       }

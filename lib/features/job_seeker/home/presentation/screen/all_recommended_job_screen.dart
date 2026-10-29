@@ -152,12 +152,13 @@ class AllRecommendedJobScreen extends StatelessWidget {
                     if (index == 0) {
                       return Column(
                         children: [
-                          AutoApply(
+                          Obx(() => AutoApply(
                             isEnabled: controller.autoApplHere.value,
+                            isLoading: controller.isLoadingAutoApply.value,
                             onToggle: (newValue) {
                               controller.toggleAutoApply(newValue);
                             },
-                          ),
+                          )),
                           SizedBox(height: 8.h),
                         ],
                       );

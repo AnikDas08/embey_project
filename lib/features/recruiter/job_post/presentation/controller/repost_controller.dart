@@ -6,6 +6,12 @@ import 'package:embeyi/core/utils/helpers/other_helper.dart';
 import '../../../../../core/services/api/api_service.dart';
 import '../../../../../core/utils/app_utils.dart';
 import '../../../home/data/model/job_details_model.dart';
+import '../../../home/presentation/controller/active_job_post_controller.dart';
+import '../../../home/presentation/controller/all_job_post_controller.dart';
+import '../../../home/presentation/controller/home_controller.dart';
+import '../../../profile/presentation/controller/company_profile_controller.dart';
+import '../../../profile/presentation/controller/job_history_controller.dart';
+import 'job_post_controller.dart';
 
 class RepostController extends GetxController {
   final jobTitleController = TextEditingController();
@@ -189,6 +195,7 @@ class RepostController extends GetxController {
       }
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        _refreshJobControllers();
         Utils.successSnackBar('Success', 'Post created successfully');
         Get.back(result: true);
       } else {
@@ -198,6 +205,27 @@ class RepostController extends GetxController {
       Utils.errorSnackBar('Error', e.toString());
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  void _refreshJobControllers() {
+    if (Get.isRegistered<ActiveJobPostController>()) {
+      Get.find<ActiveJobPostController>().getJobs(isInitial: true);
+    }
+    if (Get.isRegistered<AllJobPostController>()) {
+      Get.find<AllJobPostController>().refreshData();
+    }
+    if (Get.isRegistered<RecruiterJobPostController>()) {
+      Get.find<RecruiterJobPostController>().refreshData();
+    }
+    if (Get.isRegistered<JobHistoryController>()) {
+      Get.find<JobHistoryController>().getJobs();
+    }
+    if (Get.isRegistered<RecruiterHomeController>()) {
+      Get.find<RecruiterHomeController>().refreshData();
+    }
+    if (Get.isRegistered<CompanyProfileController>()) {
+      Get.find<CompanyProfileController>().refreshData();
     }
   }
 }

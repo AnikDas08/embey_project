@@ -138,11 +138,14 @@ class RecruiterEditJobPostScreen extends StatelessWidget {
             ),
 
             // --- SUBMIT BUTTON ---
-            Padding(
-              padding: EdgeInsets.all(16.w),
-              child: CommonButton(
-                titleText: controller.isLoading.value ? 'Updating...' : 'Submit',
-                onTap: controller.isLoading.value ? null : controller.submitJobPost,
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+                child: CommonButton(
+                  titleText: controller.isLoading.value ? 'Updating...' : 'Submit',
+                  onTap: controller.isLoading.value ? null : controller.submitJobPost,
+                ),
               ),
             ),
           ],

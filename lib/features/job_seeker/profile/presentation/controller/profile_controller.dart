@@ -59,6 +59,7 @@ class ProfileController extends GetxController {
   void onInit() {
     super.onInit();
     getProfileRepo();
+    fetchActiveSubscription();
   }
 
   /// select image function here
@@ -72,6 +73,35 @@ class ProfileController extends GetxController {
     selectedLanguage = languages[index];
     update();
     Get.back();
+  }
+
+  Future<void> fetchActiveSubscription() async {
+    try {
+      final response = await ApiService.get(ApiEndPoint.subscriptionPlan);
+      if (response.statusCode == 200) {
+        final data = response.data["data"];
+        if (data != null && data is Map && data['name'] != null) {
+          final pName = data['name'].toString().trim();
+          if (pName.isNotEmpty) {
+            subscriptionPlan.value = pName;
+            update();
+            return;
+          }
+        }
+      } else {
+        final msg = (response.data['message']?.toString() ?? '').toLowerCase();
+        if (response.statusCode == 404 ||
+            msg.contains('exist') ||
+            msg.contains('exitst') ||
+            msg.contains('no subscription') ||
+            msg.contains('not found')) {
+          subscriptionPlan.value = '';
+          update();
+        }
+      }
+    } catch (e) {
+      print("Error fetching active subscription in ProfileController: $e");
+    }
   }
 
   Future<void> getProfileRepo()async{
@@ -104,8 +134,18 @@ class ProfileController extends GetxController {
         email.value = response.data["data"]["email"] ?? "";
         linkedin.value = response.data["data"]["linkedin"] ?? "";
         summary.value=response.data["data"]["bio"]??'';
-        subscriptionPlan.value=response.data["data"]["subscription"]??'';
+        
+        final sub = response.data["data"]["subscription"];
+        if (sub is Map) {
+          subscriptionPlan.value = (sub['name'] ?? sub['title'] ?? '').toString();
+        } else if (sub is String && sub.isNotEmpty) {
+          subscriptionPlan.value = sub;
+        }
+
         print("imageurl.value😊😊😊😊: ${profileImage.value}");
+        
+        // Also fetch active subscription to ensure latest state from backend
+        fetchActiveSubscription();
       } else {
         Utils.errorSnackBar(response.statusCode, response.message);
       }

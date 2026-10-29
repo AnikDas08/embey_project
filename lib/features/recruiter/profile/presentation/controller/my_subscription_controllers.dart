@@ -105,7 +105,11 @@ class RecruiterMySubscriptionController extends GetxController {
             lowerMsg.contains('not found') ||
             lowerMsg.contains('no active') ||
             lowerMsg.contains('don\'t have') ||
-            lowerMsg.contains('not subscribed');
+            lowerMsg.contains('not subscribed') ||
+            lowerMsg.contains('exist') ||
+            lowerMsg.contains('exitst') ||
+            lowerMsg.contains('no package') ||
+            lowerMsg.contains('not subscribe');
 
         if (isNoSubscription) {
           hasSubscription.value = false;
@@ -116,7 +120,13 @@ class RecruiterMySubscriptionController extends GetxController {
       }
     } catch (e) {
       print('Error fetching subscription: $e');
-      if (e.toString().contains('null') || e.toString().contains('NoSuchMethodError')) {
+      final errStr = e.toString().toLowerCase();
+      if (errStr.contains('null') ||
+          errStr.contains('nosuchmethoderror') ||
+          errStr.contains('404') ||
+          errStr.contains('exist') ||
+          errStr.contains('exitst') ||
+          errStr.contains('no subscription')) {
         hasSubscription.value = false;
         errorMessage.value = '';
       } else {

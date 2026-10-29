@@ -105,7 +105,12 @@ class RecruiterJobPostController extends GetxController {
     await getJobs(page: 1, isInitial: true);
   }
 
-  void createNewJobPost() => RecruiterRoutes.goToCreateJobPost();
+  Future<void> createNewJobPost() async {
+    final result = await RecruiterRoutes.goToCreateJobPost();
+    if (result == true) {
+      refreshData();
+    }
+  }
 
   void viewJobDetails(String jobId) {
     Get.toNamed(RecruiterRoutes.jobCardDetails, arguments: {"postId": jobId});

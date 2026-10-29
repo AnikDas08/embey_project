@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:embeyi/core/component/image/common_image.dart';
 import 'package:embeyi/core/component/text/common_text.dart';
 import 'package:embeyi/core/config/api/api_end_point.dart';
@@ -149,13 +150,13 @@ class RecruiterJobCard extends StatelessWidget {
                               ),
                               child: ClipOval(
                                 child: CommonImage(
-                                  // Using your build image logic or a simple NetworkImage
                                   imageSrc: userImages[index].startsWith('http')
                                       ? userImages[index]
-                                      : "https://shariful5001.binarybards.online${userImages[index]}",
+                                      : "${ApiEndPoint.imageUrl}${userImages[index].startsWith('/') ? '' : '/'}${userImages[index]}",
                                   defaultImage: AppImages.profile,
                                   width: 24.w,
                                   height: 24.h,
+                                  fill: BoxFit.cover,
                                 ),
                               ),
                             ),
@@ -196,66 +197,46 @@ class RecruiterJobCard extends StatelessWidget {
   }
 
   Widget _buildThumbnailImage() {
-    // Check if it's a network image (starts with http)
+    if (thumbnailImage.isEmpty) {
+      return Image.asset(
+        AppImages.jobPost,
+        fit: BoxFit.cover,
+      );
+    }
+
+    final String fullUrl;
     if (thumbnailImage.startsWith('http')) {
-      return Image.network(
+      fullUrl = thumbnailImage;
+    } else if (thumbnailImage.startsWith('assets/')) {
+      return Image.asset(
         thumbnailImage,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Image.asset(
-            AppImages.jobPost,
-            fit: BoxFit.cover,
-          );
-        },
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Center(
-            child: CircularProgressIndicator(
-              value: loadingProgress.expectedTotalBytes != null
-                  ? loadingProgress.cumulativeBytesLoaded /
-                  loadingProgress.expectedTotalBytes!
-                  : null,
-              strokeWidth: 2,
-              color: AppColors.primaryColor,
-            ),
-          );
-        },
       );
+    } else {
+      final clean = thumbnailImage.startsWith('/') ? thumbnailImage : '/$thumbnailImage';
+      fullUrl = '${ApiEndPoint.imageUrl}$clean';
     }
 
-    // Check if it's a relative path from API (starts with /)
-    if (thumbnailImage.startsWith('/')) {
-      // You need to add your base URL here
-      const String baseUrl = ApiEndPoint.imageUrl; // e.g., 'https://api.example.com'
-      return Image.network(
-        '$baseUrl$thumbnailImage',
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) {
-          return Image.asset(
-            AppImages.jobPost,
-            fit: BoxFit.cover,
-          );
-        },
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Center(
-            child: CircularProgressIndicator(
-              value: loadingProgress.expectedTotalBytes != null
-                  ? loadingProgress.cumulativeBytesLoaded /
-                  loadingProgress.expectedTotalBytes!
-                  : null,
-              strokeWidth: 2,
-              color: AppColors.primaryColor,
-            ),
-          );
-        },
-      );
-    }
-
-    // Fallback to asset image
-    return Image.asset(
-      thumbnailImage.isEmpty ? AppImages.jobPost : thumbnailImage,
+    return CachedNetworkImage(
+      imageUrl: fullUrl,
       fit: BoxFit.cover,
+      placeholder: (context, url) => Container(
+        color: Colors.grey.shade200,
+        child: const Center(
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.primaryColor,
+            ),
+          ),
+        ),
+      ),
+      errorWidget: (context, url, error) => Image.asset(
+        AppImages.jobPost,
+        fit: BoxFit.cover,
+      ),
     );
   }
 

@@ -211,6 +211,7 @@ class JobSeekerHomeScreen extends StatelessWidget {
                     SliverToBoxAdapter(
                       child: Obx(() => AutoApply(
                         isEnabled: controller.autoApplHere.value,
+                        isLoading: controller.isLoadingAutoApply.value,
                         onToggle: (value) => controller.toggleAutoApply(value),
                       )),
                     ),

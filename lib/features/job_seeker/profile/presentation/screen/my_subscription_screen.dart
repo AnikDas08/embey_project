@@ -1,4 +1,3 @@
-import 'package:embeyi/core/config/api/api_end_point.dart';
 import 'package:embeyi/features/job_seeker/profile/presentation/screen/subscription_pack_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,6 +5,7 @@ import 'package:get/get.dart';
 import '../../../../../core/component/text/common_text.dart';
 import '../../../../../core/utils/extensions/extension.dart';
 import '../controller/my_subscription_controller.dart';
+import '../controller/profile_controller.dart';
 
 class MySubscriptionScreen extends StatelessWidget {
   const MySubscriptionScreen({super.key});
@@ -31,6 +31,37 @@ class MySubscriptionScreen extends StatelessWidget {
                 }
 
                 if (controller.errorMessage.value.isNotEmpty) {
+                  final err = controller.errorMessage.value.toLowerCase();
+                  final isNoSub = err.contains('exist') ||
+                      err.contains('exitst') ||
+                      err.contains('no subscription') ||
+                      err.contains('not found') ||
+                      err.contains('no active');
+
+                  if (isNoSub) {
+                    return RefreshIndicator(
+                      onRefresh: controller.fetchMySubscription,
+                      color: const Color(0xFF3B4DE3),
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 24.w),
+                          child: Column(
+                            children: [
+                              32.height,
+                              _buildProfileSection(controller),
+                              32.height,
+                              _buildNoSubscriptionCard(),
+                              40.height,
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
                   return Center(
                     child: Padding(
                       padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -50,21 +81,52 @@ class MySubscriptionScreen extends StatelessWidget {
                             textAlign: TextAlign.center,
                           ),
                           24.height,
-                          ElevatedButton(
-                            onPressed: controller.fetchMySubscription,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF3B4DE3),
-                              foregroundColor: Colors.white,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 32.w,
-                                vertical: 12.h,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: controller.fetchMySubscription,
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFF3B4DE3),
+                                    side: const BorderSide(color: Color(0xFF3B4DE3)),
+                                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                  ),
+                                  child: const CommonText(
+                                    text: 'Retry',
+                                    fontSize: 14,
+                                    color: Color(0xFF3B4DE3),
+                                  ),
+                                ),
                               ),
-                            ),
-                            child: const CommonText(
-                              text: 'Retry',
-                              fontSize: 14,
-                              color: Colors.white,
-                            ),
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () async {
+                                    await Get.to(() => const SubscriptionPackScreen());
+                                    controller.fetchMySubscription();
+                                    if (Get.isRegistered<ProfileController>()) {
+                                      Get.find<ProfileController>().getProfileRepo();
+                                    }
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF3B4DE3),
+                                    foregroundColor: Colors.white,
+                                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                  ),
+                                  child: const CommonText(
+                                    text: 'Buy Plan',
+                                    fontSize: 14,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -258,7 +320,8 @@ class MySubscriptionScreen extends StatelessWidget {
     });
   }
 
-  Widget _buildNoSubscriptionCard() {
+  Widget _buildNoSubscriptionCard([MySubscriptionController? subCtrl]) {
+    final controller = subCtrl ?? Get.find<MySubscriptionController>();
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 28.h),
@@ -291,7 +354,7 @@ class MySubscriptionScreen extends StatelessWidget {
           ),
           18.height,
           const CommonText(
-            text: 'No Active Subscription',
+            text: 'You have no subscription',
             fontSize: 18,
             fontWeight: FontWeight.w700,
             color: Colors.black87,
@@ -312,7 +375,13 @@ class MySubscriptionScreen extends StatelessWidget {
             width: double.infinity,
             height: 50.h,
             child: ElevatedButton(
-              onPressed: () => Get.to(() => const SubscriptionPackScreen()),
+              onPressed: () async {
+                await Get.to(() => const SubscriptionPackScreen());
+                controller.fetchMySubscription();
+                if (Get.isRegistered<ProfileController>()) {
+                  Get.find<ProfileController>().getProfileRepo();
+                }
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF3B4DE3),
                 foregroundColor: Colors.white,
@@ -323,7 +392,7 @@ class MySubscriptionScreen extends StatelessWidget {
                 shadowColor: const Color(0xFF3B4DE3).withOpacity(0.3),
               ),
               child: const CommonText(
-                text: 'View Subscription Packs',
+                text: 'Buy Subscription',
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: Colors.white,
@@ -410,7 +479,13 @@ class MySubscriptionScreen extends StatelessWidget {
       width: double.infinity,
       height: 52.h,
       child: ElevatedButton(
-        onPressed: () => Get.to(() => const SubscriptionPackScreen()),
+        onPressed: () async {
+          await Get.to(() => const SubscriptionPackScreen());
+          controller.fetchMySubscription();
+          if (Get.isRegistered<ProfileController>()) {
+            Get.find<ProfileController>().getProfileRepo();
+          }
+        },
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF3B4DE3),
           foregroundColor: Colors.white,

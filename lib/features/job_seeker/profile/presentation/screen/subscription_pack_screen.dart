@@ -15,7 +15,7 @@ class SubscriptionPackScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<SubscriptionController>();
+    final controller = Get.put(SubscriptionController());
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -318,22 +318,26 @@ class SubscriptionPackScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: const Color(0xFFEEF6FB),
+      decoration: const BoxDecoration(
+        color: Color(0xFFEEF6FB),
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(16),
           bottomRight: Radius.circular(16),
         ),
       ),
-      child: CommonButton(
-        titleText: package.isFree ? "Enable" : "Buy Now",
-        onTap: () => controller.onBuyNow(package),
+      child: Obx(() => CommonButton(
+        titleText: controller.isBuying.value
+            ? "Processing..."
+            : (package.isFree ? "Enable" : "Buy Now"),
+        onTap: controller.isBuying.value
+            ? () {}
+            : () => controller.onBuyNow(package),
         isGradient: package.isFree,
         buttonColor: package.isFree
             ? AppColors.transparent
             : AppColors.primary,
         titleColor: package.isFree ? AppColors.primary : AppColors.white,
-      ),
+      )),
     );
   }
 }

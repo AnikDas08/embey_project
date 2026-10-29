@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../core/component/text/common_text.dart';
+import '../../../../../core/config/api/api_end_point.dart';
 import '../../../../../core/utils/app_utils.dart';
 import '../controller/favourite_controller.dart';
 
@@ -112,7 +113,9 @@ class FavoriteListScreen extends StatelessWidget {
               final job = favourite.post;
               final thumbnail = job.thumbnail ?? '';
               final companyLogo = thumbnail.isNotEmpty
-                  ? 'https://shariful5001.binarybards.online$thumbnail'
+                  ? (thumbnail.startsWith('http')
+                      ? thumbnail
+                      : '${ApiEndPoint.imageUrl}${thumbnail.startsWith('/') ? '' : '/'}$thumbnail')
                   : 'assets/images/noImage.png';
 
               return Padding(

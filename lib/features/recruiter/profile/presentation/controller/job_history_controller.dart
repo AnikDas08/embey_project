@@ -51,8 +51,11 @@ class JobHistoryController extends GetxController {
     getJobs();
   }
 
-  void createNewJobPost() {
-    RecruiterRoutes.goToCreateJobPost();
+  Future<void> createNewJobPost() async {
+    final result = await RecruiterRoutes.goToCreateJobPost();
+    if (result == true) {
+      getJobs();
+    }
   }
 
   // Navigation with arguments

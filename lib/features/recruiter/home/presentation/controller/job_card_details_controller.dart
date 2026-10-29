@@ -81,7 +81,7 @@ class JobCardDetailsController extends GetxController {
       }
     } catch (e) {
       print("Error fetching job details: $e");
-      Get.snackbar('Error', 'Failed to load job details: $e');
+      Utils.errorSnackBar('Error', 'Failed to load job details: $e');
     } finally {
       isLoading.value = false;
       update();
@@ -116,7 +116,7 @@ class JobCardDetailsController extends GetxController {
       }
     } catch (e) {
       print("Error fetching applications: $e");
-      Get.snackbar('Error', 'Failed to load application details: $e');
+      Utils.errorSnackBar('Error', 'Failed to load application details: $e');
     } finally {
       isLoadingApplications.value = false;
     }
@@ -168,15 +168,15 @@ class JobCardDetailsController extends GetxController {
   }
 
   void viewPost() {
-    Get.snackbar('View Post', 'Opening job post details...');
+    Utils.showSnackBar(title: 'View Post', message: 'Opening job post details...');
   }
 
   void rePost() {
-    Get.snackbar('Re-Post', 'Re-posting job...');
+    Utils.showSnackBar(title: 'Re-Post', message: 'Re-posting job...');
   }
 
   void closePost() {
-    Get.snackbar('Close Post', 'Closing job post...');
+    Utils.showSnackBar(title: 'Close Post', message: 'Closing job post...');
   }
 
   void viewCandidateProfile(String applicationId) {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:embeyi/core/utils/constants/app_colors.dart';
 import 'package:embeyi/core/utils/app_utils.dart';
 import 'package:embeyi/core/component/text/common_text.dart';
@@ -73,7 +72,7 @@ class _WhatsappSupportPopupState extends State<WhatsappSupportPopup> {
                 buttonRadius: 12,
                 onTap: () {
                   if (_linkController.text.trim().isNotEmpty) {
-                    Get.back();
+                    Utils.safeBack(context: context);
                     if (widget.onSubmit != null) {
                       widget.onSubmit!();
                     }

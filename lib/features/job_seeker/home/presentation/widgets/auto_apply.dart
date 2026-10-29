@@ -8,16 +8,21 @@ import 'package:get/get.dart';
 class AutoApply extends StatelessWidget {
   final bool isEnabled;
   final ValueChanged<bool> onToggle;
+  final bool isLoading;
 
   const AutoApply({
     super.key,
     required this.isEnabled,
-    required this.onToggle
+    required this.onToggle,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final HomeController controller = Get.find<HomeController>();
+    bool showLoading = isLoading;
+    if (!showLoading && Get.isRegistered<HomeController>()) {
+      showLoading = Get.find<HomeController>().isLoadingAutoApply.value;
+    }
 
     return Container(
       width: double.infinity,
@@ -56,27 +61,25 @@ class AutoApply extends StatelessWidget {
             ),
           ),
           // Show loading indicator or switch
-          Obx(() {
-            if (controller.isLoadingAutoApply.value) {
-              return SizedBox(
-                width: 40.w,
-                height: 24.h,
-                child: Center(
-                  child: SizedBox(
-                    width: 20.w,
-                    height: 20.h,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.primaryColor,
-                      ),
+          if (showLoading)
+            SizedBox(
+              width: 40.w,
+              height: 24.h,
+              child: Center(
+                child: SizedBox(
+                  width: 20.w,
+                  height: 20.h,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.primaryColor,
                     ),
                   ),
                 ),
-              );
-            }
-
-            return Transform.scale(
+              ),
+            )
+          else
+            Transform.scale(
               scale: 0.8,
               child: Switch(
                 value: isEnabled,
@@ -86,8 +89,7 @@ class AutoApply extends StatelessWidget {
                 inactiveTrackColor: Colors.grey.shade300,
                 onChanged: onToggle,
               ),
-            );
-          }),
+            ),
         ],
       ),
     );

@@ -191,15 +191,21 @@ final List<ProfileItemData> profileItems = [
   ProfileItemData(
     imageSrc: AppIcons.subscriptionPack,
     title: 'Subscription Pack',
-    onTap: () {
-      Get.to(() => const SubscriptionPackScreen());
+    onTap: () async {
+      await Get.to(() => const SubscriptionPackScreen());
+      if (Get.isRegistered<ProfileController>()) {
+        Get.find<ProfileController>().getProfileRepo();
+      }
     },
   ),
   ProfileItemData(
     imageSrc: AppIcons.mySubscription,
     title: 'My Subscription',
-    onTap: () {
-      Get.to(() => const MySubscriptionScreen());
+    onTap: () async {
+      await Get.to(() => const MySubscriptionScreen());
+      if (Get.isRegistered<ProfileController>()) {
+        Get.find<ProfileController>().getProfileRepo();
+      }
     },
   ),
   ProfileItemData(

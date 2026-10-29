@@ -19,7 +19,7 @@ class ActiveJobPostScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: _buildAppBar(),
+      appBar: _buildAppBar(context),
       body: Column(
         children: [
           Expanded(
@@ -93,13 +93,19 @@ class ActiveJobPostScreen extends StatelessWidget {
     ));
   }
 
-  PreferredSizeWidget _buildAppBar() {
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
       backgroundColor: Colors.white,
       elevation: 0,
       leading: IconButton(
         icon: Icon(Icons.arrow_back, color: AppColors.black, size: 24.sp),
-        onPressed: () => Get.back(),
+        onPressed: () {
+          if (Navigator.canPop(context)) {
+            Navigator.pop(context);
+          } else {
+            Get.back();
+          }
+        },
       ),
       title: Text(
         'Active Job Post',

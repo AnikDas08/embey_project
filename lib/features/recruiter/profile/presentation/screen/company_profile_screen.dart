@@ -140,8 +140,9 @@ class CompanyProfileScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               child: CommonButton(
                 titleText: 'Edit Profile',
-                onTap: () {
-                  Get.to(() => const EditCompanyProfileScreen());
+                onTap: () async {
+                  await Get.to(() => const EditCompanyProfileScreen());
+                  controller.refreshData();
                 },
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../../../../core/services/api/api_service.dart';
+import '../../../../../core/utils/app_utils.dart';
 import '../../../home/data/model/job_details_model.dart';
 
 class ViewJobController extends GetxController{
@@ -30,7 +31,7 @@ class ViewJobController extends GetxController{
       }
     } catch (e) {
       print("Error fetching job details: $e");
-      Get.snackbar('Error', 'Failed to load job details: $e');
+      Utils.errorSnackBar('Error', 'Failed to load job details: $e');
     } finally {
       isLoading.value = false;
       update();

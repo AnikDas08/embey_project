@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:embeyi/core/utils/helpers/other_helper.dart';
 import '../../services/storage/storage_services.dart';
+import '../../utils/app_utils.dart';
 import '../../utils/constants/app_colors.dart';
 import '../../utils/constants/app_string.dart';
 import '../button/common_button.dart';
@@ -125,7 +126,7 @@ logOutPopUp() {
                           borderColor: AppColors.primaryColor,
                           buttonColor: AppColors.transparent,
                           titleColor: AppColors.primaryColor,
-                          onTap: () => Get.back(),
+                          onTap: () => Utils.safeBack(),
                         ),
                       ),
                       SizedBox(width: 16.w),
@@ -134,7 +135,7 @@ logOutPopUp() {
                           titleText: AppString.yes,
                           onTap: () {
                             LocalStorage.removeAllPrefData();
-                            Get.back();
+                            Utils.safeBack();
                           },
                         ),
                       ),

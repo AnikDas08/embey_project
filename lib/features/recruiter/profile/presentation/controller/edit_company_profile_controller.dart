@@ -7,6 +7,8 @@ import '../../../../../core/services/api/api_service.dart';
 import '../../../../../core/services/storage/storage_services.dart';
 import '../../../../../core/utils/app_utils.dart';
 import '../../../home/data/model/home_model.dart';
+import 'company_profile_controller.dart';
+import 'profile_controller.dart';
 
 class EditCompanyProfileController extends GetxController {
   // Text editing controllers
@@ -238,29 +240,34 @@ class EditCompanyProfileController extends GetxController {
   }
 
   void _handleSuccess() {
+    if (Get.isRegistered<CompanyProfileController>()) {
+      Get.find<CompanyProfileController>().refreshData();
+    }
+    if (Get.isRegistered<RecruiterProfileController>()) {
+      Get.find<RecruiterProfileController>().getProfile();
+    }
     Get.back();
     Utils.successSnackBar("Success", "Updated successfully");
   }
 
-  // Pick cover photo with debouncing
+  // Pick cover photo
   Future<void> pickCoverPhoto() async {
-    if (isPickingImage.value) return; // Prevent multiple calls
+    if (isPickingImage.value) return;
 
     try {
       isPickingImage.value = true;
 
-      // Add a small delay to ensure UI state is settled
-      await Future.delayed(const Duration(milliseconds: 150));
-
       final XFile? image = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 80,
+        imageQuality: 85,
+        requestFullMetadata: false,
+        maxWidth: 1920,
+        maxHeight: 1080,
       );
 
       if (image != null) {
         coverPhotoPath.value = image.path;
         print("✅ Cover photo picked: ${image.path}");
-        print("✅ Cover photo path updated to: ${coverPhotoPath.value}");
       } else {
         print("❌ No cover photo selected");
       }
@@ -268,31 +275,28 @@ class EditCompanyProfileController extends GetxController {
       print("❌ Error picking cover photo: $e");
       Utils.errorSnackBar(0, "Failed to pick image: $e");
     } finally {
-      // Reset the flag after a short delay to prevent immediate re-triggering
-      await Future.delayed(const Duration(milliseconds: 300));
       isPickingImage.value = false;
     }
   }
 
-  // Pick company logo with debouncing
+  // Pick company logo
   Future<void> pickCompanyLogo() async {
-    if (isPickingImage.value) return; // Prevent multiple calls
+    if (isPickingImage.value) return;
 
     try {
       isPickingImage.value = true;
 
-      // Add a small delay to ensure UI state is settled
-      await Future.delayed(const Duration(milliseconds: 150));
-
       final XFile? image = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 80,
+        imageQuality: 85,
+        requestFullMetadata: false,
+        maxWidth: 1080,
+        maxHeight: 1080,
       );
 
       if (image != null) {
         companyLogoPath.value = image.path;
         print("✅ Company logo picked: ${image.path}");
-        print("✅ Company logo path updated to: ${companyLogoPath.value}");
       } else {
         print("❌ No company logo selected");
       }
@@ -300,25 +304,23 @@ class EditCompanyProfileController extends GetxController {
       print("❌ Error picking company logo: $e");
       Utils.errorSnackBar(0, "Failed to pick image: $e");
     } finally {
-      // Reset the flag after a short delay to prevent immediate re-triggering
-      await Future.delayed(const Duration(milliseconds: 300));
       isPickingImage.value = false;
     }
   }
 
-  // Add image to gallery with debouncing
+  // Add image to gallery
   Future<void> addGalleryImage() async {
-    if (isPickingImage.value) return; // Prevent multiple calls
+    if (isPickingImage.value) return;
 
     try {
       isPickingImage.value = true;
 
-      // Add a small delay to ensure UI state is settled
-      await Future.delayed(const Duration(milliseconds: 150));
-
       final XFile? image = await _picker.pickImage(
         source: ImageSource.gallery,
-        imageQuality: 80,
+        imageQuality: 85,
+        requestFullMetadata: false,
+        maxWidth: 1920,
+        maxHeight: 1920,
       );
 
       if (image != null) {
@@ -331,8 +333,6 @@ class EditCompanyProfileController extends GetxController {
       print("❌ Error adding gallery image: $e");
       Utils.errorSnackBar(0, "Failed to pick image: $e");
     } finally {
-      // Reset the flag after a short delay
-      await Future.delayed(const Duration(milliseconds: 300));
       isPickingImage.value = false;
     }
   }

@@ -76,14 +76,22 @@ class OtherHelper {
     final ImagePicker picker = ImagePicker();
     final XFile? image = await picker.pickImage(
       source: ImageSource.gallery,
-      imageQuality: 50,
+      imageQuality: 70,
+      requestFullMetadata: false,
+      maxWidth: 1080,
+      maxHeight: 1080,
     );
     return image?.path;
   }
 
   static Future<String?> openGalleryForProfile() async {
     final ImagePicker picker = ImagePicker();
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    final pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+      requestFullMetadata: false,
+      maxWidth: 1080,
+      maxHeight: 1080,
+    );
 
     if (pickedFile != null) {
       final croppedFile = await ImageCropper().cropImage(
